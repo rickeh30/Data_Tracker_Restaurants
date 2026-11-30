@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +9,7 @@
     <style>
         .insert-container {
             width: 90%;
-            max-width: 650px;
+            max-width: 850px;
             margin: 35px auto;
             padding: 32px;
             background: #fff;
@@ -95,7 +94,7 @@
 
         #confirmBox {
             width: 90%;
-            max-width: 550px;
+            max-width: 750px;
             margin: 20px auto;
             padding: 25px;
             background: #f8fafc;
@@ -134,6 +133,81 @@
             color: #0f172a;
         }
 
+        #expensePanel {
+            display: none;
+        }
+
+        .expense-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .expense-card {
+            padding: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+        }
+
+        .expense-card label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .expense-card input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            font-size: 1rem;
+        }
+
+        .expense-card input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+        }
+
+        .expense-card small {
+            display: block;
+            margin-top: 6px;
+            color: #94a3b8;
+            font-size: .78rem;
+        }
+
+        .expense-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 22px;
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+        }
+
+        .expense-total span {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .expense-total strong {
+            font-size: 1.4rem;
+            color: #0f172a;
+        }
+
+        .expense-note {
+            margin-top: 14px;
+            color: #64748b;
+            font-size: .85rem;
+            line-height: 1.5;
+        }
+
         @media (max-width: 600px) {
             .insert-container {
                 padding: 22px;
@@ -141,6 +215,10 @@
 
             .confirm-actions {
                 flex-direction: column;
+            }
+
+            .expense-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -165,7 +243,7 @@
         Enter your daily income or monthly expenses.
     </p>
 
-    <div id="stepDisplay">Step 1: Choose a category</div>
+    <div id="stepDisplay">Choose a record category</div>
 
     <div class="form-group" id="modeGroup">
         <label for="modeSelect">Record Category</label>
@@ -176,62 +254,107 @@
         </select>
     </div>
 
-    <div class="form-group">
-        <label id="questionLabel" for="inputField">Choose Category</label>
-        <input id="inputField" type="number" min="0" step="0.01"
-               placeholder="Enter amount" style="display:none;">
-    </div>
+    <!-- Daily income workflow -->
+    <div id="incomePanel" style="display:none;">
 
-    <div class="form-group">
-        <div class="income-field" id="cashGroup" style="display:none;">
-            <label for="cashInput">Cash ($)</label>
-            <input id="cashInput" type="number" min="0" step="0.01"
-                   placeholder="Enter cash">
+        <div class="form-group">
+            <label id="questionLabel" for="inputField">Choose Category</label>
+            <input id="inputField" type="number" min="0" step="0.01"
+                   placeholder="Enter amount" style="display:none;">
         </div>
 
-        <div class="income-field" id="creditGroup" style="display:none;">
-            <label for="creditInput">Credit ($)</label>
-            <input id="creditInput" type="number" min="0" step="0.01"
-                   placeholder="Enter credit">
+        <div class="form-group">
+            <div class="income-field" id="cashGroup" style="display:none;">
+                <label for="cashInput">Cash ($)</label>
+                <input id="cashInput" type="number" min="0" step="0.01"
+                       placeholder="Enter cash">
+            </div>
+
+            <div class="income-field" id="creditGroup" style="display:none;">
+                <label for="creditInput">Credit ($)</label>
+                <input id="creditInput" type="number" min="0" step="0.01"
+                       placeholder="Enter credit">
+            </div>
+
+            <div class="income-field" id="tipsGroup" style="display:none;">
+                <label for="tipsInput">Tips ($)</label>
+                <input id="tipsInput" type="number" min="0" step="0.01"
+                       placeholder="Enter tips">
+            </div>
         </div>
 
-        <div class="income-field" id="tipsGroup" style="display:none;">
-            <label for="tipsInput">Tips ($)</label>
-            <input id="tipsInput" type="number" min="0" step="0.01"
-                   placeholder="Enter tips">
+        <div class="form-group">
+            <label for="daySelect" id="dayLabel" style="display:none;">Day</label>
+            <select id="daySelect" style="display:none;">
+                <option value="">Choose Day</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="incomeMonthSelect" id="incomeMonthLabel" style="display:none;">Month</label>
+            <select id="incomeMonthSelect" style="display:none;">
+                <option value="">Choose Month</option>
+                <option>January</option>
+                <option>February</option>
+                <option>March</option>
+                <option>April</option>
+                <option>May</option>
+                <option>June</option>
+                <option>July</option>
+                <option>August</option>
+                <option>September</option>
+                <option>October</option>
+                <option>November</option>
+                <option>December</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="incomeYearInput" id="incomeYearLabel" style="display:none;">Year</label>
+            <input id="incomeYearInput" type="number" placeholder="Enter Year"
+                   style="display:none;">
         </div>
     </div>
 
-    <div class="form-group">
-        <label for="daySelect" id="dayLabel" style="display:none;">Day</label>
-        <select id="daySelect" style="display:none;">
-            <option value="">Choose Day</option>
-        </select>
-    </div>
+    <!-- Monthly expenses workflow -->
+    <div id="expensePanel">
 
-    <div class="form-group">
-        <label for="monthSelect" id="monthLabel" style="display:none;">Month</label>
-        <select id="monthSelect" style="display:none;">
-            <option value="">Choose Month</option>
-            <option>January</option>
-            <option>February</option>
-            <option>March</option>
-            <option>April</option>
-            <option>May</option>
-            <option>June</option>
-            <option>July</option>
-            <option>August</option>
-            <option>September</option>
-            <option>October</option>
-            <option>November</option>
-            <option>December</option>
-        </select>
-    </div>
+        <div class="form-group">
+            <label for="expenseMonthSelect">Month</label>
+            <select id="expenseMonthSelect">
+                <option value="">Choose Month</option>
+                <option>January</option>
+                <option>February</option>
+                <option>March</option>
+                <option>April</option>
+                <option>May</option>
+                <option>June</option>
+                <option>July</option>
+                <option>August</option>
+                <option>September</option>
+                <option>October</option>
+                <option>November</option>
+                <option>December</option>
+            </select>
+        </div>
 
-    <div class="form-group">
-        <label for="yearInput" id="yearLabel" style="display:none;">Year</label>
-        <input id="yearInput" type="number" placeholder="Enter Year"
-               style="display:none;">
+        <div class="form-group">
+            <label for="expenseYearInput">Year</label>
+            <input id="expenseYearInput" type="number" placeholder="Enter Year">
+        </div>
+
+        <div id="expenseGrid" class="expense-grid"></div>
+
+        <div class="expense-total">
+            <span>Entered Expenses Total</span>
+            <strong id="expenseTotal">$0.00</strong>
+        </div>
+
+        <p class="expense-note">
+            Leave bills blank if you have not received them yet.
+            Existing saved amounts will remain unchanged when left blank.
+            Enter 0 if a bill is confirmed to be zero.
+        </p>
     </div>
 
     <button id="submitBtn" class="insert-submit">Continue</button>
